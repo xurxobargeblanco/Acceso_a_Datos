@@ -16,7 +16,7 @@ public class Main {
                 tx.begin();
                 Cliente c1 = new Cliente("Xurxo");
                 Cliente c2 = new Cliente("Lucas", LocalDate.of(1995,3,23));
-                em.persist(c1);
+        //        em.persist(c1);
                 em.persist(c2);
                 tx.commit();
             } catch (Exception e) {
