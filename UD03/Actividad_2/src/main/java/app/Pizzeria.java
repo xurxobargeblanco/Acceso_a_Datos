@@ -3,7 +3,7 @@ package app;
 import controller.PizzaController;
 import model.dao.PizzaDAOImpl;
 import model.service.*;
-import model.util.ConnectionPool;
+import model.util.EntityManagerUtil;
 import view.PizzaView;
 
 import java.sql.SQLException;
@@ -17,7 +17,7 @@ public class Pizzeria {
             controller.iniciar();
         } finally {
             try {
-                ConnectionPool.close();
+                EntityManagerUtil.close();
             } catch (SQLException e) {
                 System.err.println("Error al cerrar el pool: " + e.getMessage());
             }

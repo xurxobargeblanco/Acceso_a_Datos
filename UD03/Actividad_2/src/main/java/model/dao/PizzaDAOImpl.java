@@ -2,7 +2,7 @@ package model.dao;
 
 import model.dto.PizzaResumenDTO;
 import model.entity.Pizza;
-import model.util.ConnectionPool;
+import model.util.EntityManagerUtil;
 
 import java.sql.*;
 import java.util.ArrayList;
@@ -13,7 +13,7 @@ public class PizzaDAOImpl implements PizzaDAO {
     @Override
     public boolean insertar(Pizza pizza) {
         String sql = "INSERT INTO pizzas (nombre, descripcion, precio, disponible) VALUES (?, ?, ?, ?)";
-        try (Connection conn = ConnectionPool.getConnection();
+        try (Connection conn = EntityManagerUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, pizza.getNombre());
@@ -33,7 +33,7 @@ public class PizzaDAOImpl implements PizzaDAO {
         String sql = "SELECT * FROM pizzas WHERE id = ?";
         Pizza pizza = null;
 
-        try (Connection conn = ConnectionPool.getConnection();
+        try (Connection conn = EntityManagerUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setInt(1, id);
@@ -58,8 +58,8 @@ public class PizzaDAOImpl implements PizzaDAO {
         List<Pizza> lista = new ArrayList<>();
         String sql = "SELECT * FROM pizzas WHERE nombre LIKE ?";
 
-        try (Connection conn = ConnectionPool.getConnection();
-            PreparedStatement ps = conn.prepareStatement(sql)) {
+        try (Connection conn = EntityManagerUtil.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, "%" + nombre + "%");
 
@@ -85,7 +85,7 @@ public class PizzaDAOImpl implements PizzaDAO {
         List<Pizza> lista = new ArrayList<>();
         String sql = "SELECT * FROM pizzas";
 
-        try (Connection conn = ConnectionPool.getConnection();
+        try (Connection conn = EntityManagerUtil.getConnection();
              Statement st = conn.createStatement();
              ResultSet rs = st.executeQuery(sql)) {
 
@@ -109,7 +109,7 @@ public class PizzaDAOImpl implements PizzaDAO {
         List<PizzaResumenDTO> lista = new ArrayList<>();
         String sql = "SELECT nombre, precio FROM pizzas";
 
-        try (Connection conn = ConnectionPool.getConnection();
+        try (Connection conn = EntityManagerUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
 
@@ -128,7 +128,7 @@ public class PizzaDAOImpl implements PizzaDAO {
     @Override
     public boolean actualizar(Pizza pizza) {
         String sql = "UPDATE pizzas SET nombre=?, descripcion=?, precio=?, disponible=? WHERE id=?";
-        try (Connection conn = ConnectionPool.getConnection();
+        try (Connection conn = EntityManagerUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
 
             ps.setString(1, pizza.getNombre());
@@ -147,7 +147,7 @@ public class PizzaDAOImpl implements PizzaDAO {
     @Override
     public boolean eliminar(int id) {
         String sql = "DELETE FROM pizzas WHERE id = ?";
-        try (Connection conn = ConnectionPool.getConnection();
+        try (Connection conn = EntityManagerUtil.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, id);
 
