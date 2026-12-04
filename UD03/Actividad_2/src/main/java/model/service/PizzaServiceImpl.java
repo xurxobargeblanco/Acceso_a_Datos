@@ -1,9 +1,13 @@
 package model.service;
 
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.PersistenceException;
 import model.dao.PizzaDAO;
 import model.dao.PizzaDAOException;
 import model.dto.PizzaResumenDTO;
 import model.entity.Pizza;
+import model.util.EntityManagerUtil;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -18,10 +22,16 @@ public class PizzaServiceImpl implements PizzaService {
     @Override
     public boolean crearPizza(Pizza pizza) {
         validarPizza(pizza);
-        try {
-            return pizzaDAO.insertar(pizza);
-        } catch (PizzaDAOException e) {
-            throw new PizzaServiceException("No se ha podido crear la pizza.", e);
+        try (EntityManager em = EntityManagerUtil.getEmf().createEntityManager()){
+            EntityTransaction tx = em.getTransaction();
+            try{
+                tx.begin();
+
+                tx.commit();
+            } catch (PizzaDAOException | PersistenceException e) {
+                if(tx.isActive()) tx.rollback();
+                throw new PizzaServiceException("No se ha podido crear la pizza");
+            }
         }
     }
 

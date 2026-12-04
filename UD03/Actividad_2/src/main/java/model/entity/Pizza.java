@@ -1,12 +1,26 @@
 package model.entity;
 
+import jakarta.persistence.*;
+
 import java.math.BigDecimal;
 
+@Entity
+@Table(name = "pizzas")
 public class Pizza {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private int id;
+
+    @Column(name= "nombre",nullable = false, length = 100)
     private String nombre;
+
+    @Column(name = "descripcion", length = 255)
     private String descripcion;
+
+    @Column(name = "precio", nullable = false, precision = 6, scale = 2)
     private BigDecimal precio;
+
+    @Column(name = "disponible")
     private boolean disponible;
 
     // Constructores, getters, setters y toString()
