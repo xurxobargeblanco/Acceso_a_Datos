@@ -1,91 +1,84 @@
-package model.service;
+package controller;
 
-import jakarta.persistence.EntityManager;
-import jakarta.persistence.EntityTransaction;
-import jakarta.persistence.PersistenceException;
-import model.dao.PizzaDAO;
-import model.dao.PizzaDAOException;
+import model.service.PizzaService;
+import model.service.PizzaServiceException;
+import view.PizzaView;
 import model.entity.Pizza;
-import model.util.EntityManagerUtil;
 
-import java.math.BigDecimal;
+public class PizzaController {
 
-public class PizzaServiceImpl implements PizzaService {
+    private final PizzaService service;
+    private final PizzaView view;
 
-    private final PizzaDAO pizzaDAO;
-
-    public PizzaServiceImpl(PizzaDAO pizzaDAO) {
-        this.pizzaDAO = pizzaDAO;
+    public PizzaController(PizzaService service, PizzaView view) {
+        this.service = service;
+        this.view = view;
     }
 
-    @Override
-    public boolean crearPizza(Pizza pizza) {
-        validarPizza(pizza);
-
-        try (EntityManager em = EntityManagerUtil.getEntityManager()) {
-            EntityTransaction tx = em.getTransaction();
+    public void iniciar() {
+        int opcion;
+        do {
+            opcion = view.mostrarMenuPrincipal();
             try {
-                tx.begin();
-                boolean resultado = pizzaDAO.insertar(em, pizza);
-                tx.commit();
-                return resultado;
-            } catch (PizzaDAOException | PersistenceException e) {
-                if (tx.isActive()) tx.rollback();
-                throw new PizzaServiceException("No se ha podido crear la pizza.", e);
+                switch (opcion) {
+                    case 1 -> anadirPizza();
+                    case 2 -> modificarPizza();
+                    case 3 -> eliminarPizza();
+                    case 4 -> buscarPizza();
+                    case 0 -> view.mostrarMensaje("Saliendo de la aplicación...");
+                    default -> view.mostrarMensaje("Opción no válida.");
+                }
+            } catch (PizzaServiceException e) {
+                view.mostrarMensaje("Error: " + e.getMessage());
             }
+        } while (opcion != 0);
+    }
+
+    private void anadirPizza() {
+        Pizza pizza = pedirDatosPizza();
+        service.crearPizza(pizza);
+        view.mostrarMensaje("Pizza añadida correctamente.");
+    }
+
+    private void modificarPizza() {
+        int id = view.leerEntero("Id de la pizza a modificar: ");
+        Pizza pizza = pedirDatosPizza();
+        pizza.setId(id);
+
+        if (service.actualizarPizza(pizza)) {
+            view.mostrarMensaje("Pizza actualizada correctamente.");
+        } else {
+            view.mostrarMensaje("No existe ninguna pizza con id " + id + ".");
         }
     }
 
-    @Override
-    public boolean actualizarPizza(Pizza pizza) {
-        validarPizza(pizza);
+    private void eliminarPizza() {
+        int id = view.leerEntero("Id de la pizza a eliminar: ");
 
-        try (EntityManager em = EntityManagerUtil.getEntityManager()) {
-            EntityTransaction tx = em.getTransaction();
-            try {
-                tx.begin();
-                boolean resultado = pizzaDAO.actualizar(em, pizza);
-                tx.commit();   // aquí Hibernate lanza el UPDATE (dirty checking)
-                return resultado;
-            } catch (PizzaDAOException | PersistenceException e) {
-                if (tx.isActive()) tx.rollback();
-                throw new PizzaServiceException("No se ha podido actualizar la pizza.", e);
-            }
+        if (service.eliminarPizza(id)) {
+            view.mostrarMensaje("Pizza eliminada correctamente.");
+        } else {
+            view.mostrarMensaje("No existe ninguna pizza con id " + id + ".");
         }
     }
 
-    @Override
-    public boolean eliminarPizza(int id) {
-        try (EntityManager em = EntityManagerUtil.getEntityManager()) {
-            EntityTransaction tx = em.getTransaction();
-            try {
-                tx.begin();
-                boolean resultado = pizzaDAO.eliminar(em, id);
-                tx.commit();
-                return resultado;
-            } catch (PizzaDAOException | PersistenceException e) {
-                if (tx.isActive()) tx.rollback();
-                throw new PizzaServiceException("No se ha podido eliminar la pizza.", e);
-            }
+    private void buscarPizza() {
+        int id = view.leerEntero("Id de la pizza a buscar: ");
+        Pizza pizza = service.buscarPizza(id);
+
+        if (pizza != null) {
+            view.mostrarObjeto(pizza);
+        } else {
+            view.mostrarMensaje("No existe ninguna pizza con id " + id + ".");
         }
     }
 
-    @Override
-    public Pizza buscarPizza(int id) {
-        // Solo lectura: no hace falta transacción
-        try (EntityManager em = EntityManagerUtil.getEntityManager()) {
-            return pizzaDAO.obtenerPorId(em, id);
-        } catch (PizzaDAOException | PersistenceException e) {
-            throw new PizzaServiceException("Error al buscar la pizza.", e);
-        }
-    }
-
-    private void validarPizza(Pizza pizza) {
-        if (pizza.getNombre() == null || pizza.getNombre().trim().isEmpty()) {
-            throw new PizzaServiceException("El nombre de la pizza no puede estar vacío.");
-        }
-        if (pizza.getPrecio() == null || pizza.getPrecio().compareTo(BigDecimal.ZERO) <= 0) {
-            throw new PizzaServiceException("El precio debe ser mayor que cero.");
-        }
+    private Pizza pedirDatosPizza() {
+        Pizza pizza = new Pizza();
+        pizza.setNombre(view.leerTexto("Nombre: "));
+        pizza.setDescripcion(view.leerTexto("Descripción: "));
+        pizza.setPrecio(view.leerBigDecimal("Precio: "));
+        pizza.setDisponible(view.leerBoolean("¿Disponible? (true/false): "));
+        return pizza;
     }
 }

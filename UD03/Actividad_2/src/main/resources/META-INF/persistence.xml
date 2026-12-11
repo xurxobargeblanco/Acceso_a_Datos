@@ -9,26 +9,21 @@
 
         <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
 
-        <!-- Entidades -->
         <class>model.entity.Pizza</class>
 
         <properties>
-            <!-- Conexión -->
             <property name="jakarta.persistence.jdbc.driver"   value="com.mysql.cj.jdbc.Driver"/>
             <property name="jakarta.persistence.jdbc.url"      value="jdbc:mysql://localhost:3306/pizzeria"/>
             <property name="jakarta.persistence.jdbc.user"     value="user10067"/>
             <property name="jakarta.persistence.jdbc.password" value="***********"/>
 
-            <!-- Esquema -->
             <property name="hibernate.hbm2ddl.auto" value="none"/>
 
-            <!-- Pool de conexiones (HikariCP) -->
             <property name="hibernate.hikari.maximumPoolSize"   value="10"/>
             <property name="hibernate.hikari.minimumIdle"       value="2"/>
             <property name="hibernate.hikari.connectionTimeout" value="30000"/>
             <property name="hibernate.hikari.idleTimeout"       value="600000"/>
 
-            <!-- SQL en consola desactivado -->
             <property name="hibernate.show_sql"   value="false"/>
             <property name="hibernate.format_sql" value="false"/>
         </properties>

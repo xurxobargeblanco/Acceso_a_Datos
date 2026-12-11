@@ -3,11 +3,8 @@ package model.dao;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceException;
 import model.entity.Pizza;
-import model.util.EntityManagerUtil;
 
 import java.sql.*;
-
-
 
 public class PizzaDAOImpl implements PizzaDAO {
 
@@ -48,16 +45,14 @@ public class PizzaDAOImpl implements PizzaDAO {
     }
 
     @Override
-    public boolean eliminar(int id) {
-        String sql = "DELETE FROM pizzas WHERE id = ?";
-        try (Connection conn = EntityManagerUtil.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql)) {
-            ps.setInt(1, id);
-
-            int filas = ps.executeUpdate();
-            return filas > 0;
-        } catch (SQLException e) {
-            throw new PizzaDAOException("Error al eliminar la pizza en la base de datos.", e);
+    public boolean eliminar(EntityManager em, int id) {
+        try {
+            Pizza pizza = em.find(Pizza.class, id);
+            if (pizza == null) return false;
+            em.remove(pizza);
+            return true;
+        } catch (PersistenceException e) {
+            throw new PizzaDAOException("Error al eliminar la pizza en la base de datos", e);
         }
     }
 }

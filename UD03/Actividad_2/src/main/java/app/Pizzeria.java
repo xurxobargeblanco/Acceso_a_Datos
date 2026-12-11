@@ -6,8 +6,6 @@ import model.service.*;
 import model.util.EntityManagerUtil;
 import view.PizzaView;
 
-import java.sql.SQLException;
-
 public class Pizzeria {
     public static void main(String[] args) {
         try {
@@ -16,11 +14,7 @@ public class Pizzeria {
             PizzaController controller = new PizzaController(service, view);
             controller.iniciar();
         } finally {
-            try {
-                EntityManagerUtil.close();
-            } catch (SQLException e) {
-                System.err.println("Error al cerrar el pool: " + e.getMessage());
-            }
+            EntityManagerUtil.close();
         }
     }
 }
