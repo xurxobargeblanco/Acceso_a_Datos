@@ -7,6 +7,7 @@ import model.dao.PizzaDAO;
 import model.dao.PizzaDAOException;
 import model.entity.Pizza;
 import model.util.EntityManagerUtil;
+import org.hibernate.Hibernate;
 
 import java.math.BigDecimal;
 
@@ -21,6 +22,7 @@ public class PizzaServiceImpl implements PizzaService {
     @Override
     public boolean crearPizza(Pizza pizza) {
         validarPizza(pizza);
+        validarDetalle(pizza);
 
         try (EntityManager em = EntityManagerUtil.getEmf().createEntityManager()) {
             EntityTransaction tx = em.getTransaction();
@@ -74,7 +76,9 @@ public class PizzaServiceImpl implements PizzaService {
     public Pizza buscarPizza(int id) {
         // Solo lectura: no hace falta transacción
         try (EntityManager em = EntityManagerUtil.getEmf().createEntityManager()) {
-            return pizzaDAO.obtenerPorId(em, id);
+            Pizza pizza = pizzaDAO.obtenerPorId(em,id);
+            if (pizza != null && pizza.getDetallePizza() != null) Hibernate.initialize(pizza.getDetallePizza());
+            return pizza;
         } catch (PizzaDAOException | PersistenceException e) {
             throw new PizzaServiceException("Error al buscar la pizza.", e);
         }
@@ -86,6 +90,12 @@ public class PizzaServiceImpl implements PizzaService {
         }
         if (pizza.getPrecio() == null || pizza.getPrecio().compareTo(BigDecimal.ZERO) <= 0) {
             throw new PizzaServiceException("El precio debe ser mayor que cero.");
+        }
+    }
+
+    private void validarDetalle(Pizza pizza){
+        if(pizza.getDetallePizza() != null && pizza.getDetallePizza().getCalorias() < 0){
+            throw new PizzaServiceException("Las calorías no pueden ser negativas.");
         }
     }
 }

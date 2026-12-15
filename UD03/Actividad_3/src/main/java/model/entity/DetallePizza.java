@@ -49,8 +49,7 @@ public class DetallePizza {
     @Override
     public String toString() {
         return "DetallePizza{" +
-                "id=" + id +
-                ", vegetariana=" + vegetariana +
+                "vegetariana=" + vegetariana +
                 ", calorias=" + calorias +
                 '}';
     }
